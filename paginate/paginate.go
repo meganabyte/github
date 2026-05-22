@@ -3,7 +3,7 @@ package paginate
 import (
 	"context"
 	"time"
-	"github.com/google/go-github/github"
+	"github.com/google/go-github/v28/github"
 )
 
 type Paginate interface {

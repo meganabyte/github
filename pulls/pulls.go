@@ -1,9 +1,9 @@
 package pulls
 
 import (
-	"util"
 	"context"
-	"github.com/google/go-github/github"
+	"github.com/google/go-github/v28/github"
+	"github.com/meganabyte/github/util"
 )
 
 type Pulls interface {

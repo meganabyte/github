@@ -1,19 +1,20 @@
 package main
 
 import (
-	"commits"
 	"context"
 	"flag"
 	"fmt"
-	"issues"
 	"os"
-	"paginate"
-	"pulls"
-	"time"
-	"util"
-	"repos"
 	"sync"
-	"github.com/google/go-github/github"
+	"time"
+
+	"github.com/google/go-github/v28/github"
+	"github.com/meganabyte/github/commits"
+	"github.com/meganabyte/github/issues"
+	"github.com/meganabyte/github/paginate"
+	"github.com/meganabyte/github/pulls"
+	"github.com/meganabyte/github/repos"
+	"github.com/meganabyte/github/util"
 	"golang.org/x/oauth2"
 )
 
@@ -24,11 +25,11 @@ func main() {
 
 	flag.Parse()
 	args := flag.Args()
-	username := args[0]
 	if len(args) < 2 {
 		fmt.Println("go run main <username> <OAUTH token>")
 		os.Exit(1)
-	} 
+	}
+	username := args[0]
 	token := args[1]
 	ctx, client := authentication(token)
 
@@ -36,7 +37,7 @@ func main() {
 	mPulls := make(map[int]int)
 	mCommits := make(map[int]int)
 	repoList := repos.GetRepoList(ctx, client, username)
-	commitRepoList, _ := repos.GetCommitRepoList(ctx, client, repoList)
+	commitRepoList, _ := repos.GetStandaloneRepoList(ctx, client, repoList)
 
 	for _, repo := range commitRepoList {
 		repoName, repoOwner := repos.GetRepoInfo(repo)
@@ -58,16 +59,16 @@ func main() {
 		}()
 		wg.Wait()
 		wg2.Add(3)
-		go func(list1 []*github.Issue) {
-			issues.GetIssueCreatedTimes(list1, mIssues)
+		go func(l1 []*github.Issue) {
+			issues.GetIssueCreatedTimes(l1, mIssues)
 			wg2.Done()
 		}(list1)
-		go func(list2 []*github.PullRequest) {
-			pulls.GetPullsReviewRequestTimes(ctx, client, repoOwner, repoName, username, list2, mPulls)
+		go func(l2 []*github.PullRequest) {
+			pulls.GetPullsReviewRequestTimes(ctx, client, repoOwner, repoName, username, l2, mPulls)
 			wg2.Done()
 		}(list2)
-		go func(list3 []*github.RepositoryCommit) {
-			commits.GetCommitTimes(list3, mCommits)
+		go func(l3 []*github.RepositoryCommit) {
+			commits.GetCommitTimes(l3, mCommits)
 			wg2.Done()
 		}(list3)
 		wg2.Wait()
@@ -76,8 +77,7 @@ func main() {
 	fmt.Println(result)
 }
 
-// given a context and a reference to a github client, creates an authenticated
-// github client
+// authentication creates an authenticated GitHub client from an OAuth token.
 func authentication(token string) (context.Context, *github.Client) {
 	ctx := context.Background()
 	ts := oauth2.StaticTokenSource(&oauth2.Token{AccessToken: token})

@@ -1,8 +1,8 @@
 package commits
 
 import (
-	"github.com/google/go-github/github"
-	"util"
+	"github.com/google/go-github/v28/github"
+	"github.com/meganabyte/github/util"
 )
 
 //
